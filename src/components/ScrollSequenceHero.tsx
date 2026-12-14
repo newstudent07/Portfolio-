@@ -109,6 +109,48 @@ function findNearestLoadedFrame(
   return null;
 }
 
+function computeAdaptiveFrameLayout(
+  cw: number,
+  ch: number,
+  iw: number,
+  ih: number,
+) {
+  const viewportAspect = cw / ch;
+
+  // Landscape desktops, laptops, and ultrawides: edge-to-edge cover framing
+  if (viewportAspect >= 1.15) {
+    const baseScale = Math.max(cw / iw, ch / ih);
+    const scale = baseScale * 1.03;
+    const dw = iw * scale;
+    const dh = ih * scale;
+    const dx = (cw - dw) * 0.5;
+    // Shift anchor slightly higher on ultrawides so eyes and hair stay protected
+    const yAnchor = viewportAspect > 1.85 ? 0.34 : 0.42;
+    const dy = (ch - dh) * yAnchor;
+    return { dx, dy, dw, dh, needsVerticalFeather: dy > 2 || dy + dh < ch - 2 };
+  }
+
+  // Portrait mobile & tall tablets: reframe around subject width so face/ears aren't cropped
+  const subjectWidthRatio = viewportAspect < 0.65 ? 0.56 : 0.68;
+  const scale = Math.min(
+    Math.max(cw / (iw * subjectWidthRatio), cw / iw),
+    ch / ih,
+  );
+  const dw = iw * scale;
+  const dh = ih * scale;
+  const dx = (cw - dw) * 0.5;
+  // Align the portrait's eye/crimson-slit line (43% of image) at 44% viewport height
+  const dy = ch * 0.44 - dh * 0.43;
+
+  return {
+    dx,
+    dy,
+    dw,
+    dh,
+    needsVerticalFeather: dy > 2 || dy + dh < ch - 2,
+  };
+}
+
 export const ScrollSequenceHero: React.FC<ScrollSequenceHeroProps> = ({
   frames,
   totalFrames,
@@ -141,10 +183,16 @@ export const ScrollSequenceHero: React.FC<ScrollSequenceHeroProps> = ({
     let targetProgress = 0;
     let rafId = 0;
 
+    const stickyEl = canvas.parentElement;
+
+    const getViewportDimensions = () => ({
+      width: stickyEl?.clientWidth || window.innerWidth,
+      height: stickyEl?.clientHeight || window.innerHeight,
+    });
+
     const resizeCanvas = () => {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const width = window.innerWidth;
-      const height = window.innerHeight;
+      const { width, height } = getViewportDimensions();
       const targetW = Math.round(width * dpr);
       const targetH = Math.round(height * dpr);
 
@@ -159,7 +207,8 @@ export const ScrollSequenceHero: React.FC<ScrollSequenceHeroProps> = ({
 
     const computeScrollTarget = () => {
       const rect = stage.getBoundingClientRect();
-      const scrollableDistance = Math.max(1, stage.offsetHeight - window.innerHeight);
+      const { height } = getViewportDimensions();
+      const scrollableDistance = Math.max(1, stage.offsetHeight - height);
       const scrolled = -rect.top;
       targetProgress = clamp01(scrolled / scrollableDistance);
     };
@@ -173,20 +222,43 @@ export const ScrollSequenceHero: React.FC<ScrollSequenceHeroProps> = ({
       const ih = img.naturalHeight;
       if (iw === 0 || ih === 0) return;
 
-      // Cover scaling with tiny overscan so edges stay seamless across aspect ratios
-      const baseScale = Math.max(cw / iw, ch / ih);
-      const scale = baseScale * 1.03;
-      const dw = iw * scale;
-      const dh = ih * scale;
-      const dx = (cw - dw) * 0.5;
-      // Keep top of hair safe while centering eyes horizontally
-      const dy = (ch - dh) * 0.42;
+      const { dx, dy, dw, dh, needsVerticalFeather } =
+        computeAdaptiveFrameLayout(cw, ch, iw, ih);
 
       ctx.imageSmoothingEnabled = true;
       ctx.imageSmoothingQuality = 'high';
       ctx.fillStyle = '#070607';
       ctx.fillRect(0, 0, cw, ch);
       ctx.drawImage(img, dx, dy, dw, dh);
+
+      // Feather top/bottom borders seamlessly into #070607 on portrait reframing
+      if (needsVerticalFeather) {
+        const featherSize = dh * 0.24;
+
+        if (dy > 0) {
+          const topGrad = ctx.createLinearGradient(0, dy, 0, dy + featherSize);
+          topGrad.addColorStop(0, 'rgba(7, 6, 7, 1)');
+          topGrad.addColorStop(0.45, 'rgba(7, 6, 7, 0.55)');
+          topGrad.addColorStop(1, 'rgba(7, 6, 7, 0)');
+          ctx.fillStyle = topGrad;
+          ctx.fillRect(0, dy - 2, cw, featherSize + 4);
+        }
+
+        const bottomEdge = dy + dh;
+        if (bottomEdge < ch) {
+          const botGrad = ctx.createLinearGradient(
+            0,
+            bottomEdge - featherSize,
+            0,
+            bottomEdge,
+          );
+          botGrad.addColorStop(0, 'rgba(7, 6, 7, 0)');
+          botGrad.addColorStop(0.55, 'rgba(7, 6, 7, 0.55)');
+          botGrad.addColorStop(1, 'rgba(7, 6, 7, 1)');
+          ctx.fillStyle = botGrad;
+          ctx.fillRect(0, bottomEdge - featherSize - 2, cw, featherSize + 4);
+        }
+      }
 
       lastDrawnFrameRef.current = frameIndex;
       lastDrawnImageRef.current = img;
@@ -260,12 +332,19 @@ export const ScrollSequenceHero: React.FC<ScrollSequenceHeroProps> = ({
       rafId = window.requestAnimationFrame(tick);
     };
 
+    let resizeObserver: ResizeObserver | null = null;
+    if (stickyEl && typeof ResizeObserver !== 'undefined') {
+      resizeObserver = new ResizeObserver(resizeCanvas);
+      resizeObserver.observe(stickyEl);
+    }
+
     window.addEventListener('resize', resizeCanvas, { passive: true });
     rafId = window.requestAnimationFrame(tick);
 
     return () => {
       window.cancelAnimationFrame(rafId);
       window.removeEventListener('resize', resizeCanvas);
+      resizeObserver?.disconnect();
     };
   }, [frames, totalFrames]);
 

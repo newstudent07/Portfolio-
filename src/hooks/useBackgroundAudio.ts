@@ -126,7 +126,7 @@ export function useBackgroundAudio(src: string): BackgroundAudioState {
       audio.removeEventListener('canplay', handleCanPlay);
       removeListeners();
       audio.pause();
-      audio.src = '';
+      audio.removeAttribute('src');
       audioRef.current = null;
     };
   }, [src, fadeVolumeTo]);
