@@ -5,6 +5,7 @@ import { useBackgroundAudio } from './hooks/useBackgroundAudio';
 import { Preloader } from './components/Preloader';
 import { Navbar } from './components/Navbar';
 import { ScrollSequenceHero } from './components/ScrollSequenceHero';
+import { ExperienceTimeline } from './components/ExperienceTimeline';
 import { PortfolioExtensionStubs } from './components/PortfolioExtensionStubs';
 
 const TOTAL_FRAMES = 180;
@@ -79,7 +80,18 @@ export const App: React.FC = () => {
         totalFrames={totalFrames}
         ready={heroEntered}
       />
-      <PortfolioExtensionStubs />
+      <main>
+        <PortfolioExtensionStubs />
+        <ExperienceTimeline />
+      </main>
+      <footer className="site-footer">
+        <div className="site-footer__inner">
+          <span>AryanBose // OBSIDIAN &amp; CRIMSON EDITION</span>
+          <span className="site-footer__accent">
+            180 FRAMES LOCKED — READY FOR NEXT COMPONENTS
+          </span>
+        </div>
+      </footer>
     </>
   );
 };

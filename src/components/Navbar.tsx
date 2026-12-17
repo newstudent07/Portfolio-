@@ -35,6 +35,11 @@ export const Navbar: React.FC<NavbarProps> = ({ audio }) => {
               Modules
             </a>
           </li>
+          <li>
+            <a href="#achievements" className="site-nav__link">
+              Achievements
+            </a>
+          </li>
         </ul>
 
         <button

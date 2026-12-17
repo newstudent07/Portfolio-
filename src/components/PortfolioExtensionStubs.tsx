@@ -23,7 +23,7 @@ const UPCOMING_MODULES = [
 
 export const PortfolioExtensionStubs: React.FC = () => {
   return (
-    <main className="portfolio-body">
+    <div className="portfolio-body">
       <div className="portfolio-body__inner">
         <section id="overview" aria-labelledby="overview-heading">
           <div className="portfolio-divider">
@@ -66,15 +66,8 @@ export const PortfolioExtensionStubs: React.FC = () => {
             </article>
           ))}
         </section>
-
-        <footer className="site-footer">
-          <span>AryanBose // OBSIDIAN &amp; CRIMSON EDITION</span>
-          <span className="site-footer__accent">
-            180 FRAMES LOCKED — READY FOR NEXT COMPONENTS
-          </span>
-        </footer>
       </div>
-    </main>
+    </div>
   );
 };
 
