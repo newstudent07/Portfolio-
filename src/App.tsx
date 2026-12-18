@@ -7,13 +7,15 @@ import { Navbar } from './components/Navbar';
 import { ScrollSequenceHero } from './components/ScrollSequenceHero';
 import { ExperienceTimeline } from './components/ExperienceTimeline';
 import { PortfolioExtensionStubs } from './components/PortfolioExtensionStubs';
+import { TechStackPage } from './components/TechStackPage';
+import { ProjectsSection } from './components/ProjectsSection';
 
 const TOTAL_FRAMES = 180;
 
 export const App: React.FC = () => {
+  const audio = useBackgroundAudio('/audio/bg-music.mp3');
   const { frames, loadedCount, totalFrames, progress, isInitialReady } =
     useFrameSequence(TOTAL_FRAMES);
-  const audio = useBackgroundAudio('/audio/bg-music.mp3');
   const [heroEntered, setHeroEntered] = useState(false);
 
   const handleRevealStart = useCallback(() => {
@@ -41,7 +43,6 @@ export const App: React.FC = () => {
     };
     rafId = window.requestAnimationFrame(raf);
 
-    // Handle smooth anchor clicks in Navbar
     const handleAnchorClick = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       const anchor = target?.closest('a[href^="#"]') as HTMLAnchorElement | null;
@@ -83,6 +84,8 @@ export const App: React.FC = () => {
       <main>
         <PortfolioExtensionStubs />
         <ExperienceTimeline />
+        <TechStackPage />
+        <ProjectsSection />
       </main>
       <footer className="site-footer">
         <div className="site-footer__inner">

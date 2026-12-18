@@ -10,27 +10,14 @@ export const Navbar: React.FC<NavbarProps> = ({ audio }) => {
 
   return (
     <header className="site-nav">
-      <a
-        href="#sequence"
-        className="site-nav__brand"
-        aria-label="Scroll to top"
-      >
-        <span className="site-nav__slit-dot" aria-hidden="true" />
-      </a>
-
       <nav aria-label="Primary navigation" className="site-nav__right">
         <ul className="site-nav__links">
-          <li>
-            <a href="#sequence" className="site-nav__link">
-              Sequence
-            </a>
-          </li>
-          <li>
+          <li className="site-nav__item--home-anchor">
             <a href="#overview" className="site-nav__link">
               Overview
             </a>
           </li>
-          <li>
+          <li className="site-nav__item--home-anchor">
             <a href="#modules" className="site-nav__link">
               Modules
             </a>
@@ -38,6 +25,16 @@ export const Navbar: React.FC<NavbarProps> = ({ audio }) => {
           <li>
             <a href="#achievements" className="site-nav__link">
               Achievements
+            </a>
+          </li>
+          <li>
+            <a href="#tech-stack" className="site-nav__link">
+              Tech Stack
+            </a>
+          </li>
+          <li>
+            <a href="#projects" className="site-nav__link">
+              Projects
             </a>
           </li>
         </ul>
@@ -62,4 +59,3 @@ export const Navbar: React.FC<NavbarProps> = ({ audio }) => {
     </header>
   );
 };
-

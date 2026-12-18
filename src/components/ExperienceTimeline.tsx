@@ -26,27 +26,17 @@ const EXPERIENCES: ExperienceItem[] = [
     tags: ['Leadership', 'Community', 'Google'],
   },
   {
-    id: 'digital-studio',
-    monogram: 'DS',
-    company: 'Digital Studio',
-    role: 'Senior Product Designer',
-    period: '2022 — 2025',
+    id: 'rizz-club',
+    monogram: 'RC',
+    iconSrc: '/icons/rizz-club-logo.png',
+    company: 'RIZZ CLUB',
+    role: 'Team Lead — Hackathon Team',
+    period: '2025 — PRESENT',
     highlights: [
-      'Turn complex product workflows into clearer interfaces and reusable patterns.',
-      'Work with engineering teams to carry designs from prototype to release.',
+      'Led a multi-disciplinary hackathon squad from rapid ideation and system architecture to working full-stack builds.',
+      'Directed product scope, frontend motion engineering, and live pitch presentations under tight sprint deadlines.',
     ],
-    tags: ['Product Design', 'Design Systems', 'Prototyping'],
-  },
-  {
-    id: 'creative-agency',
-    monogram: 'CA',
-    company: 'Creative Agency',
-    role: 'Interactive Designer',
-    period: '2019 — 2022',
-    highlights: [
-      'Develop visual concepts and interaction prototypes for brand and editorial websites.',
-    ],
-    tags: ['Digital Identity', 'Interaction Design'],
+    tags: ['Team Lead', 'Hackathons', 'Rapid Prototyping'],
   },
 ];
 
@@ -58,8 +48,6 @@ export const ExperienceTimeline: React.FC = () => {
   const timelineRef = useRef<HTMLDivElement | null>(null);
   const railTrackRef = useRef<HTMLDivElement | null>(null);
   const railFillRef = useRef<HTMLDivElement | null>(null);
-  const itemRefs = useRef<(HTMLElement | null)[]>([]);
-  const nodeRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
   useEffect(() => {
     const timeline = timelineRef.current;
@@ -75,18 +63,26 @@ export const ExperienceTimeline: React.FC = () => {
     let rafId = 0;
 
     const syncRailGeometryAndProgress = () => {
-      const firstNode = nodeRefs.current[0];
-      const lastNode = nodeRefs.current[EXPERIENCES.length - 1];
+      const items = Array.from(
+        timeline.querySelectorAll<HTMLElement>('.timeline-item'),
+      );
+      const nodes = Array.from(
+        timeline.querySelectorAll<HTMLElement>('.timeline-node'),
+      );
+      const firstNode = nodes[0];
+      const lastNode = nodes[nodes.length - 1];
       if (!firstNode || !lastNode) return;
 
       const timelineRect = timeline.getBoundingClientRect();
       const firstRect = firstNode.getBoundingClientRect();
       const lastRect = lastNode.getBoundingClientRect();
 
-      const startCenterY = firstRect.top + firstRect.height * 0.5 - timelineRect.top;
+      const startCenterY =
+        firstRect.top + firstRect.height * 0.5 - timelineRect.top;
       const endCenterY = lastRect.top + lastRect.height * 0.5 - timelineRect.top;
       const trackHeight = Math.max(1, endCenterY - startCenterY);
-      const centerX = firstRect.left + firstRect.width * 0.5 - timelineRect.left;
+      const centerX =
+        firstRect.left + firstRect.width * 0.5 - timelineRect.left;
 
       railTrack.style.top = `${startCenterY.toFixed(1)}px`;
       railTrack.style.height = `${trackHeight.toFixed(1)}px`;
@@ -130,10 +126,9 @@ export const ExperienceTimeline: React.FC = () => {
       const fillHeadViewportY =
         trackStartViewportY + smoothedProgress * trackHeight;
 
-      EXPERIENCES.forEach((_, idx) => {
-        const node = nodeRefs.current[idx];
-        const item = itemRefs.current[idx];
-        if (!node || !item) return;
+      nodes.forEach((node, idx) => {
+        const item = items[idx];
+        if (!item) return;
 
         const nRect = node.getBoundingClientRect();
         const nodeCenterY = nRect.top + nRect.height * 0.5;
@@ -157,7 +152,7 @@ export const ExperienceTimeline: React.FC = () => {
     return () => {
       window.cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [EXPERIENCES.length]);
 
   return (
     <section
@@ -173,10 +168,10 @@ export const ExperienceTimeline: React.FC = () => {
               Achievements
             </h2>
             <p className="experience-intro__desc">
-              Key milestones across leadership, design, development, and
-              creative direction.
+              Key milestones across campus leadership, hackathon team direction,
+              and creative engineering.
             </p>
-            <div className="experience-intro__note">TIMELINE // 2026</div>
+            <div className="experience-intro__note">2 MILESTONES // 2025 — 2026</div>
           </div>
 
           <div ref={timelineRef} className="experience-timeline" role="list">
@@ -191,20 +186,12 @@ export const ExperienceTimeline: React.FC = () => {
             {EXPERIENCES.map((item, idx) => (
               <article
                 key={item.id}
-                ref={(el) => {
-                  itemRefs.current[idx] = el;
-                }}
                 role="listitem"
                 className={`timeline-item ${idx === 0 ? 'timeline-item--reached' : ''}`}
               >
                 <div className="timeline-item__rail" aria-hidden="true">
                   {idx === 0 ? (
-                    <span
-                      ref={(el) => {
-                        nodeRefs.current[idx] = el;
-                      }}
-                      className="timeline-node timeline-node--featured"
-                    >
+                    <span className="timeline-node timeline-node--featured">
                       <svg
                         viewBox="0 0 24 24"
                         fill="none"
@@ -219,12 +206,7 @@ export const ExperienceTimeline: React.FC = () => {
                       </svg>
                     </span>
                   ) : (
-                    <span
-                      ref={(el) => {
-                        nodeRefs.current[idx] = el;
-                      }}
-                      className="timeline-node timeline-node--dot"
-                    />
+                    <span className="timeline-node timeline-node--dot" />
                   )}
                 </div>
 

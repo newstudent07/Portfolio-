@@ -9,10 +9,9 @@ export interface BackgroundAudioState {
 const TARGET_VOLUME = 0.45;
 
 /**
- * Streams and loops background music immediately via HTMLAudioElement.
- * Attempts unmuted autoplay on mount and `canplay`, and falls back cleanly
- * to the first user interaction anywhere on the page if blocked by browser
- * autoplay policy.
+ * Connects to the pre-declared `#bg-music` HTMLAudioElement in index.html
+ * (or creates a fallback instance) so the audio stream starts downloading
+ * before the 180-frame image queue and avoids React StrictMode teardowns.
  */
 export function useBackgroundAudio(src: string): BackgroundAudioState {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -47,12 +46,17 @@ export function useBackgroundAudio(src: string): BackgroundAudioState {
 
   useEffect(() => {
     let cancelled = false;
-    const audio = new Audio(src);
+    const domAudio = document.getElementById('bg-music');
+    const isDomElement = domAudio instanceof HTMLAudioElement;
+    const audio = isDomElement ? domAudio : new Audio(src);
+
     audio.loop = true;
     audio.preload = 'auto';
     audio.autoplay = true;
     audio.muted = false;
-    audio.volume = TARGET_VOLUME;
+    if (audio.paused) {
+      audio.volume = TARGET_VOLUME;
+    }
     audioRef.current = audio;
 
     const gestureEvents: Array<keyof WindowEventMap> = [
@@ -69,16 +73,27 @@ export function useBackgroundAudio(src: string): BackgroundAudioState {
       );
     };
 
+    const syncPlayingState = () => {
+      if (cancelled) return;
+      setIsPlaying(!audio.paused && !audio.muted);
+      if (!audio.paused) {
+        needsGestureRef.current = false;
+        removeListeners();
+      }
+    };
+
     const attemptPlay = async (fromGesture = false) => {
       if (cancelled || userMutedRef.current) return;
+      if (!audio.paused) {
+        audio.volume = TARGET_VOLUME;
+        syncPlayingState();
+        return;
+      }
       try {
         audio.muted = false;
-        audio.volume = fromGesture ? 0.12 : TARGET_VOLUME;
+        audio.volume = fromGesture ? 0.14 : TARGET_VOLUME;
         await audio.play();
-        if (cancelled) {
-          audio.pause();
-          return;
-        }
+        if (cancelled) return;
         if (fromGesture) {
           fadeVolumeTo(audio, TARGET_VOLUME, 180);
         }
@@ -116,6 +131,8 @@ export function useBackgroundAudio(src: string): BackgroundAudioState {
         void attemptPlay(false);
       }
     };
+
+    audio.addEventListener('playing', syncPlayingState);
     audio.addEventListener('canplay', handleCanPlay, { once: true });
 
     void attemptPlay(false);
@@ -123,10 +140,13 @@ export function useBackgroundAudio(src: string): BackgroundAudioState {
     return () => {
       cancelled = true;
       window.cancelAnimationFrame(fadeRafRef.current);
+      audio.removeEventListener('playing', syncPlayingState);
       audio.removeEventListener('canplay', handleCanPlay);
       removeListeners();
-      audio.pause();
-      audio.removeAttribute('src');
+      if (!isDomElement) {
+        audio.pause();
+        audio.removeAttribute('src');
+      }
       audioRef.current = null;
     };
   }, [src, fadeVolumeTo]);
@@ -137,7 +157,7 @@ export function useBackgroundAudio(src: string): BackgroundAudioState {
 
     if (needsGestureRef.current && !userMutedRef.current) {
       audio.muted = false;
-      audio.volume = 0.12;
+      audio.volume = 0.14;
       void audio
         .play()
         .then(() => {
@@ -163,7 +183,7 @@ export function useBackgroundAudio(src: string): BackgroundAudioState {
 
     audio.muted = false;
     if (audio.paused) {
-      audio.volume = 0.12;
+      audio.volume = 0.14;
       void audio
         .play()
         .then(() => {
