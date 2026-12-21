@@ -4,6 +4,7 @@ import { GitHubActivitySection } from './GitHubActivitySection';
 interface SkillTile {
   code: string;
   label: string;
+  icon?: string;
 }
 
 interface SkillGroup {
@@ -15,33 +16,34 @@ const SKILL_GROUPS: SkillGroup[] = [
   {
     title: 'UI / UX',
     items: [
-      { code: 'FIGMA', label: 'Figma' },
+      { code: 'FIGMA', label: 'Figma', icon: '/icons/figma-logo.png' },
       { code: 'STITCH', label: 'Stitch' },
-      { code: 'FLOW', label: 'Google Flow' },
+      { code: 'FLOW', label: 'Google Flow', icon: '/icons/flow-logo.png' },
     ],
   },
   {
     title: 'Frontend & Core',
     items: [
-      { code: 'HTML', label: 'HTML' },
-      { code: 'CSS', label: 'CSS' },
-      { code: 'JS', label: 'JavaScript' },
-      { code: 'TS', label: 'TypeScript' },
+      { code: 'HTML', label: 'HTML', icon: '/icons/html-logo.png' },
+      { code: 'CSS', label: 'CSS', icon: '/icons/css-logo.png' },
+      { code: 'JS', label: 'JavaScript', icon: '/icons/js-logo.png' },
+      { code: 'TS', label: 'TypeScript', icon: '/icons/ts-logo.png' },
     ],
   },
   {
     title: 'Backend & Databases',
     items: [
-      { code: 'NODE', label: 'Node.js' },
-      { code: 'PY', label: 'Python' },
-      { code: 'MYSQL', label: 'MySQL' },
-      { code: 'MONGO', label: 'MongoDB' },
+      { code: 'NODE', label: 'Node.js', icon: '/icons/node-logo.png' },
+      { code: 'PY', label: 'Python', icon: '/icons/python-logo.png' },
+      { code: 'MYSQL', label: 'MySQL', icon: '/icons/mysql-logo.png' },
+      { code: 'MONGO', label: 'MongoDB', icon: '/icons/mongo-logo.png' },
+      { code: 'SUPA', label: 'Supabase', icon: '/icons/supabase-logo.png' },
     ],
   },
   {
     title: 'Cloud, Hosting & Git',
     items: [
-      { code: 'GCP', label: 'GCP' },
+      { code: 'GCP', label: 'GCP', icon: '/icons/gcp-logo.png' },
       { code: 'AWS', label: 'AWS' },
       { code: 'VERCEL', label: 'Vercel' },
       { code: 'NTL', label: 'Netlify' },
@@ -110,9 +112,19 @@ export const TechStackPage: React.FC = () => {
                   <div className="tech-skills__row">
                     {group.items.map((skill) => (
                       <div key={skill.code} className="tech-skill-tile">
-                        <span className="tech-skill-tile__code">
-                          {skill.code}
-                        </span>
+                        {skill.icon ? (
+                          <img
+                            src={skill.icon}
+                            alt=""
+                            className="tech-skill-tile__icon"
+                            loading="lazy"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <span className="tech-skill-tile__code">
+                            {skill.code}
+                          </span>
+                        )}
                         <span className="tech-skill-tile__label">
                           {skill.label}
                         </span>

@@ -1430,6 +1430,19 @@
    color: var(--crimson-core);
  }
 
+ .tech-skill-tile__icon {
+   width: auto;
+   max-width: 54px;
+   height: 21px;
+   object-fit: contain;
+   display: block;
+   transition: transform 0.28s var(--ease-cinematic);
+ }
+
+ .tech-skill-tile:hover .tech-skill-tile__icon {
+   transform: scale(1.06);
+ }
+
  .tech-skill-tile__label {
    font-family: var(--font-mono);
    font-size: 0.52rem;
