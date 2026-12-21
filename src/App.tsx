@@ -9,7 +9,6 @@ import { ExperienceTimeline } from './components/ExperienceTimeline';
 import { PortfolioExtensionStubs } from './components/PortfolioExtensionStubs';
 import { TechStackPage } from './components/TechStackPage';
 import { ProjectsSection } from './components/ProjectsSection';
-import { GitHubActivitySection } from './components/GitHubActivitySection';
 
 const TOTAL_FRAMES = 180;
 
@@ -87,7 +86,6 @@ export const App: React.FC = () => {
         <ExperienceTimeline />
         <TechStackPage />
         <ProjectsSection />
-        <GitHubActivitySection />
       </main>
       <footer className="site-footer">
         <div className="site-footer__inner">

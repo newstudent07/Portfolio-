@@ -1,129 +1,77 @@
-import React, { useState } from 'react';
+import React from 'react';
+import { GitHubActivitySection } from './GitHubActivitySection';
 
-type StackCategory =
-  | 'All'
-  | 'Frontend & Motion'
-  | 'Backend & Systems'
-  | 'AI & Tooling';
-
-interface StackItem {
-  id: string;
-  monogram: string;
-  name: string;
-  category: Exclude<StackCategory, 'All'>;
-  role: string;
-  description: string;
-  tags: string[];
+interface SkillTile {
+  code: string;
+  label: string;
 }
 
-const CATEGORIES: StackCategory[] = [
-  'All',
-  'Frontend & Motion',
-  'Backend & Systems',
-  'AI & Tooling',
-];
+interface SkillGroup {
+  title: string;
+  items: SkillTile[];
+}
 
-const STACK_ITEMS: StackItem[] = [
+const SKILL_GROUPS: SkillGroup[] = [
   {
-    id: 'react-ts',
-    monogram: 'TS',
-    name: 'React 19 & TypeScript',
-    category: 'Frontend & Motion',
-    role: 'Core UI Architecture',
-    description:
-      'Strict typed component systems, custom hooks, and zero-re-render ref-driven DOM pipelines.',
-    tags: ['Strict TS', 'Hooks', 'SPA'],
+    title: 'UI / UX',
+    items: [
+      { code: 'FIGMA', label: 'Figma' },
+      { code: 'STITCH', label: 'Stitch' },
+      { code: 'FLOW', label: 'Google Flow' },
+    ],
   },
   {
-    id: 'canvas-motion',
-    monogram: '2D',
-    name: 'HTML5 Canvas & rAF',
-    category: 'Frontend & Motion',
-    role: 'Frame-by-Frame Scrubbing',
-    description:
-      'HiDPI adaptive rendering, progressive frame decoding, and damped scroll interpolation.',
-    tags: ['Canvas API', '60/120fps', 'Adaptive'],
+    title: 'Frontend & Core',
+    items: [
+      { code: 'HTML', label: 'HTML' },
+      { code: 'CSS', label: 'CSS' },
+      { code: 'JS', label: 'JavaScript' },
+      { code: 'TS', label: 'TypeScript' },
+    ],
   },
   {
-    id: 'lenis-css',
-    monogram: 'LN',
-    name: 'Lenis & Custom CSS',
-    category: 'Frontend & Motion',
-    role: 'Smooth Scroll & Design Tokens',
-    description:
-      'Inertia scroll smoothing paired with responsive clamp() typography and CSS color grading.',
-    tags: ['Lenis', 'Fluid Layout', 'A11y'],
+    title: 'Backend & Databases',
+    items: [
+      { code: 'NODE', label: 'Node.js' },
+      { code: 'PY', label: 'Python' },
+      { code: 'MYSQL', label: 'MySQL' },
+      { code: 'MONGO', label: 'MongoDB' },
+    ],
   },
   {
-    id: 'vite',
-    monogram: 'VT',
-    name: 'Vite 6',
-    category: 'Frontend & Motion',
-    role: 'Bundling & HMR',
-    description:
-      'Instant dev server updates, static asset optimization, and clean production chunking.',
-    tags: ['ESM', 'Fast Refresh', 'Build'],
+    title: 'Cloud, Hosting & Git',
+    items: [
+      { code: 'GCP', label: 'GCP' },
+      { code: 'AWS', label: 'AWS' },
+      { code: 'VERCEL', label: 'Vercel' },
+      { code: 'NTL', label: 'Netlify' },
+      { code: 'NC', label: 'Namecheap' },
+      { code: 'HOST', label: 'Hostinger' },
+      { code: 'GIT', label: 'Git & GitHub' },
+    ],
   },
   {
-    id: 'node-express',
-    monogram: 'ND',
-    name: 'Node.js & REST APIs',
-    category: 'Backend & Systems',
-    role: 'Server & Services',
-    description:
-      'Scalable API endpoints, real-time integrations, and hackathon-ready backend services.',
-    tags: ['APIs', 'Auth', 'WebSockets'],
+    title: 'AI & ML',
+    items: [
+      { code: 'GEMINI', label: 'Gemini' },
+      { code: 'CLAUDE', label: 'Claude' },
+      { code: 'GPT', label: 'ChatGPT' },
+      { code: 'GROK', label: 'Grok' },
+      { code: 'HF', label: 'Hugging Face' },
+      { code: 'TF', label: 'TensorFlow' },
+    ],
   },
   {
-    id: 'python',
-    monogram: 'PY',
-    name: 'Python & Media Pipelines',
-    category: 'Backend & Systems',
-    role: 'Automation & Vision',
-    description:
-      'Scripting, OpenCV/Pillow image processing, audio trimming, and rapid backend prototyping.',
-    tags: ['OpenCV', 'NumPy', 'Automation'],
-  },
-  {
-    id: 'databases',
-    monogram: 'DB',
-    name: 'PostgreSQL & Firebase',
-    category: 'Backend & Systems',
-    role: 'Persistence & Sync',
-    description:
-      'Structured relational schemas alongside real-time cloud storage for fast product shipping.',
-    tags: ['SQL', 'Realtime', 'Cloud'],
-  },
-  {
-    id: 'gemini-ai',
-    monogram: 'AI',
-    name: 'Google Gemini & AI Workflows',
-    category: 'AI & Tooling',
-    role: 'Applied AI Engineering',
-    description:
-      'Building multimodal workflows, campus workshops, and intelligent developer tooling.',
-    tags: ['Gemini', 'Multimodal', 'Agents'],
-  },
-  {
-    id: 'git-deploy',
-    monogram: 'GH',
-    name: 'Git, GitHub & Deployment',
-    category: 'AI & Tooling',
-    role: 'Version Control & CI',
-    description:
-      'Clean branch workflows, static edge deployments, and cross-device performance tuning.',
-    tags: ['Git', 'GitHub', 'Edge Hosting'],
+    title: 'IDE / Editors',
+    items: [
+      { code: 'AGY', label: 'Antigravity' },
+      { code: 'VSC', label: 'VS Code' },
+      { code: 'CURSOR', label: 'Cursor' },
+    ],
   },
 ];
 
 export const TechStackPage: React.FC = () => {
-  const [selectedCategory, setSelectedCategory] = useState<StackCategory>('All');
-
-  const visibleItems =
-    selectedCategory === 'All'
-      ? STACK_ITEMS
-      : STACK_ITEMS.filter((item) => item.category === selectedCategory);
-
   return (
     <section
       id="tech-stack"
@@ -144,53 +92,39 @@ export const TechStackPage: React.FC = () => {
           </p>
 
           <div className="tech-page__slit" aria-hidden="true" />
-
-          <div
-            className="tech-page__filters"
-            role="tablist"
-            aria-label="Filter tech stack by category"
-          >
-            {CATEGORIES.map((category) => {
-              const active = selectedCategory === category;
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setSelectedCategory(category)}
-                  className={`tech-filter-btn ${active ? 'tech-filter-btn--active' : ''}`}
-                >
-                  {category}
-                </button>
-              );
-            })}
-          </div>
         </div>
 
-        <div className="tech-grid" aria-label="Technology stack items">
-          {visibleItems.map((item) => (
-            <article key={item.id} className="tech-card">
-              <div className="tech-card__top">
-                <span className="tech-card__monogram" aria-hidden="true">
-                  {item.monogram}
-                </span>
-                <span className="tech-card__category">{item.category}</span>
-              </div>
+        <div className="tech-workbench">
+          <div className="tech-skills" aria-labelledby="tools-skills-heading">
+            <div className="tech-skills__header">
+              <span className="tech-skills__emblem" aria-hidden="true" />
+              <h3 id="tools-skills-heading" className="tech-skills__title">
+                Tools &amp; Skills
+              </h3>
+            </div>
 
-              <h3 className="tech-card__name">{item.name}</h3>
-              <div className="tech-card__role">{item.role}</div>
-              <p className="tech-card__desc">{item.description}</p>
+            <div className="tech-skills__groups">
+              {SKILL_GROUPS.map((group) => (
+                <div key={group.title} className="tech-skills__group">
+                  <div className="tech-skills__group-label">{group.title}</div>
+                  <div className="tech-skills__row">
+                    {group.items.map((skill) => (
+                      <div key={skill.code} className="tech-skill-tile">
+                        <span className="tech-skill-tile__code">
+                          {skill.code}
+                        </span>
+                        <span className="tech-skill-tile__label">
+                          {skill.label}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
 
-              <div className="tech-card__tags">
-                {item.tags.map((tag) => (
-                  <span key={tag} className="tech-card__tag">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </article>
-          ))}
+          <GitHubActivitySection embedded />
         </div>
       </div>
     </section>
