@@ -1397,8 +1397,8 @@
    flex-direction: column;
    align-items: center;
    justify-content: center;
-   gap: 0.22rem;
-   min-height: 58px;
+   gap: 0.24rem;
+   min-height: 66px;
    padding: 0.45rem 0.35rem;
    background: transparent;
    border: 1px solid var(--border-subtle);
@@ -1432,8 +1432,8 @@
 
  .tech-skill-tile__icon {
    width: auto;
-   max-width: 54px;
-   height: 21px;
+   max-width: min(100%, 72px);
+   height: 28px;
    object-fit: contain;
    display: block;
    transition: transform 0.28s var(--ease-cinematic);

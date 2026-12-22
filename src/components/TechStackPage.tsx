@@ -44,9 +44,9 @@ const SKILL_GROUPS: SkillGroup[] = [
     title: 'Cloud, Hosting & Git',
     items: [
       { code: 'GCP', label: 'GCP', icon: '/icons/gcp-logo.png' },
-      { code: 'AWS', label: 'AWS' },
-      { code: 'VERCEL', label: 'Vercel' },
-      { code: 'NTL', label: 'Netlify' },
+      { code: 'AWS', label: 'AWS', icon: '/icons/aws-logo.png' },
+      { code: 'VERCEL', label: 'Vercel', icon: '/icons/vercel-logo.png' },
+      { code: 'NTL', label: 'Netlify', icon: '/icons/netlify-logo.png' },
       { code: 'NC', label: 'Namecheap' },
       { code: 'HOST', label: 'Hostinger' },
       { code: 'GIT', label: 'Git & GitHub' },
