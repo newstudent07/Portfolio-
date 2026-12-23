@@ -1,5 +1,6 @@
 import React from 'react';
 import { GitHubActivitySection } from './GitHubActivitySection';
+import { SectionErrorBoundary } from './SectionErrorBoundary';
 
 interface SkillTile {
   code: string;
@@ -136,7 +137,9 @@ export const TechStackPage: React.FC = () => {
             </div>
           </div>
 
-          <GitHubActivitySection embedded />
+          <SectionErrorBoundary>
+            <GitHubActivitySection embedded />
+          </SectionErrorBoundary>
         </div>
       </div>
     </section>

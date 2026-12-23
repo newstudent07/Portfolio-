@@ -88,17 +88,44 @@ export function useGitHubContributions(
           },
         );
 
-        const payload = (await res.json()) as
-          | GitHubContributionCalendar
-          | { error?: string; code?: string };
+        const rawText = await res.text();
+        let payload: unknown = null;
+        try {
+          payload = rawText ? (JSON.parse(rawText) as unknown) : null;
+        } catch {
+          payload = null;
+        }
 
-        if (!res.ok || !('weeks' in payload)) {
-          const errMsg =
-            'error' in payload && payload.error
-              ? payload.error
-              : `Unable to load GitHub activity (HTTP ${res.status}).`;
-          const code =
-            'code' in payload && payload.code ? payload.code : 'FETCH_ERROR';
+        const isCalendar =
+          typeof payload === 'object' &&
+          payload !== null &&
+          'weeks' in payload &&
+          Array.isArray((payload as GitHubContributionCalendar).weeks);
+
+        if (!res.ok || !isCalendar) {
+          const obj =
+            typeof payload === 'object' && payload !== null
+              ? (payload as Record<string, unknown>)
+              : null;
+          const rawErr = obj?.error;
+          let errMsg = `Unable to load GitHub activity (HTTP ${res.status}).`;
+          let code =
+            typeof obj?.code === 'string' && obj.code
+              ? obj.code
+              : 'FETCH_ERROR';
+
+          if (typeof rawErr === 'string' && rawErr) {
+            errMsg = rawErr;
+          } else if (typeof rawErr === 'object' && rawErr !== null) {
+            const nested = rawErr as Record<string, unknown>;
+            if (typeof nested.message === 'string' && nested.message) {
+              errMsg = nested.message;
+            }
+            if (typeof nested.code === 'string' && nested.code) {
+              code = nested.code;
+            }
+          }
+
           setError(errMsg);
           setErrorCode(code);
           if (!hasDataRef.current) {
@@ -109,7 +136,7 @@ export function useGitHubContributions(
 
         lastFetchMsRef.current = Date.now();
         hasDataRef.current = true;
-        setData(payload);
+        setData(payload as GitHubContributionCalendar);
         setError(null);
         setErrorCode(null);
         setStatus('success');

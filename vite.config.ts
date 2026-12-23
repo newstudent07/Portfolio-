@@ -1,6 +1,6 @@
 import { defineConfig, loadEnv, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
-import { fetchGitHubContributions } from './api/_lib/githubContributions.ts';
+import { fetchGitHubContributions } from './api/github-contributions.ts';
 
 declare const process: {
   cwd: () => string;
