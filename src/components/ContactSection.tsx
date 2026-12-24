@@ -27,14 +27,16 @@ const CONTACT_CHANNELS: ContactChannel[] = [
   {
     id: 'phone',
     label: 'CONTACT NO.',
-    value: 'Add contact number',
-    pending: true,
+    value: '+91 6291211959',
+    href: 'tel:+916291211959',
+    copyable: true,
   },
   {
     id: 'instagram',
     label: 'INSTAGRAM',
-    value: 'Add Instagram handle',
-    pending: true,
+    value: '@its_aryan_bose',
+    href: 'https://www.instagram.com/its_aryan_bose/',
+    external: true,
   },
 ];
 
@@ -84,7 +86,11 @@ export const ContactSection: React.FC = () => {
                       rel={item.external ? 'noopener noreferrer' : undefined}
                       className="contact-row__link"
                     >
-                      <span className="contact-row__value">{item.value}</span>
+                      <span
+                        className={`contact-row__value${item.id === 'phone' ? ' contact-row__value--mono' : ''}`}
+                      >
+                        {item.value}
+                      </span>
                       <span className="contact-row__arrow" aria-hidden="true">
                         ↗
                       </span>

@@ -6,12 +6,9 @@ interface NavbarProps {
 }
 
 const NAV_ITEMS = [
-  { href: '#overview', index: '01', label: 'Overview' },
-  { href: '#modules', index: '02', label: 'Modules' },
-  { href: '#achievements', index: '03', label: 'Achievements' },
-  { href: '#tech-stack', index: '04', label: 'Tech Stack' },
-  { href: '#projects', index: '05', label: 'Projects' },
-  { href: '#github-activity', index: '06', label: 'GitHub' },
+  { href: '#overview', index: '01', label: 'About' },
+  { href: '#projects', index: '02', label: 'Projects' },
+  { href: '#contact', index: '03', label: 'Contact' },
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ audio }) => {

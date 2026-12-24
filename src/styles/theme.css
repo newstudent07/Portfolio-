@@ -1181,9 +1181,10 @@
  }
 
  .portfolio-intro__heading {
-   font-family: var(--font-display);
-   font-size: clamp(2rem, 4vw, 3.5rem);
-   line-height: 1.04;
+   font-family: var(--font-serif);
+   font-weight: 500;
+   font-size: clamp(2.5rem, 4.8vw, 4.1rem);
+   line-height: 0.96;
    letter-spacing: -0.025em;
    color: var(--text-bone);
  }
@@ -1204,73 +1205,80 @@
    gap: 1.5rem;
  }
 
- .portfolio-slots {
-   margin-top: clamp(3rem, 7vh, 5rem);
-   display: grid;
-   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
-   gap: 1.25rem;
+ .about-aside {
+   display: flex;
+   flex-direction: column;
+   gap: 1.35rem;
  }
 
- .slot-card {
-   position: relative;
-   padding: 1.75rem;
-   background: rgba(38, 35, 34, 0.28);
-   border: 1px solid var(--border-subtle);
-   transition: border-color 0.35s var(--ease-cinematic), background 0.35s var(--ease-cinematic),
-     transform 0.35s var(--ease-cinematic);
+ .about-lead {
+   font-size: clamp(0.95rem, 1.25vw, 1.04rem);
+   line-height: 1.7;
+   color: var(--text-ash);
+   max-width: 50ch;
  }
 
- .slot-card:hover {
-   border-color: var(--crimson-hairline);
-   background: rgba(38, 35, 34, 0.48);
-   transform: translateY(-3px);
- }
-
- .slot-card__index {
+ .about-subhead {
    font-family: var(--font-mono);
    font-size: 0.68rem;
    letter-spacing: 0.2em;
-   color: var(--crimson-core);
-   margin-bottom: 1.25rem;
- }
-
- .slot-card__title {
-   font-family: var(--font-display);
-   font-size: 1.25rem;
-   font-weight: 600;
-   color: var(--text-bone);
-   margin-bottom: 0.6rem;
- }
-
- .slot-card__desc {
-   font-size: 0.9rem;
-   line-height: 1.6;
-   color: var(--text-ash);
- }
-
- .site-footer {
-   padding: clamp(2rem, 5vh, 3.5rem) clamp(1.25rem, 4vw, 3.5rem) clamp(2.5rem, 6vh, 4rem);
- }
-
- .site-footer__inner {
-   max-width: 1280px;
-   margin: 0 auto;
-   padding-top: 2rem;
-   border-top: 1px solid var(--border-subtle);
-   display: flex;
-   flex-wrap: wrap;
-   align-items: center;
-   justify-content: space-between;
-   gap: 1rem;
-   font-family: var(--font-mono);
-   font-size: 0.7rem;
-   letter-spacing: 0.16em;
    text-transform: uppercase;
-   color: var(--text-dim);
+   color: var(--crimson-core);
  }
 
- .site-footer__accent {
+ .about-vision {
+   margin-top: 0.5rem;
+   padding-left: clamp(1rem, 2vw, 1.35rem);
+   border-left: 1px solid var(--crimson-hairline);
+   display: flex;
+   flex-direction: column;
+   gap: 0.65rem;
+ }
+
+ .about-vision__copy {
+   font-size: clamp(0.92rem, 1.15vw, 0.98rem);
+   line-height: 1.68;
    color: var(--text-ash);
+   max-width: 50ch;
+ }
+
+ .about-milestones {
+   display: flex;
+   flex-direction: column;
+   gap: 1rem;
+ }
+
+ .about-milestones__list {
+   list-style: none;
+   border-top: 1px solid var(--border-subtle);
+ }
+
+ .about-milestone-row {
+   display: grid;
+   grid-template-columns: 34px 1fr;
+   gap: 0.85rem;
+   align-items: baseline;
+   padding: 0.9rem 0.25rem;
+   border-bottom: 1px solid var(--border-subtle);
+   transition: border-color 0.25s var(--ease-cinematic);
+ }
+
+ .about-milestone-row:hover {
+   border-bottom-color: var(--crimson-hairline);
+ }
+
+ .about-milestone-row__num {
+   font-family: var(--font-mono);
+   font-size: 0.68rem;
+   letter-spacing: 0.16em;
+   color: var(--crimson-core);
+ }
+
+ .about-milestone-row__text {
+   font-size: 0.93rem;
+   line-height: 1.58;
+   color: var(--text-bone);
+   opacity: 0.88;
  }
 
  /* Minimal Editorial Contact Section */
@@ -1388,9 +1396,15 @@
 
  .contact-row__value {
    font-family: var(--font-serif);
-   font-size: clamp(1.41rem, 2.24vw, 1.8rem);
+   font-size: clamp(1.05rem, 1.55vw, 1.28rem);
    line-height: 1.15;
    overflow-wrap: anywhere;
+ }
+
+ .contact-row__value--mono {
+   font-family: var(--font-mono);
+   font-size: clamp(0.88rem, 1.2vw, 1.02rem);
+   letter-spacing: 0.06em;
  }
 
  .contact-row__arrow {
@@ -2906,11 +2920,6 @@
 
    .expandable-modal__body {
      overflow: visible;
-   }
-
-   .site-footer__inner {
-     flex-direction: column;
-     align-items: flex-start;
    }
  }
 

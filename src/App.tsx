@@ -89,14 +89,6 @@ export const App: React.FC = () => {
         <ProjectsSection />
         <ContactSection />
       </main>
-      <footer className="site-footer">
-        <div className="site-footer__inner">
-          <span>AryanBose // OBSIDIAN &amp; CRIMSON EDITION</span>
-          <span className="site-footer__accent">
-            180 FRAMES LOCKED — READY FOR NEXT COMPONENTS
-          </span>
-        </div>
-      </footer>
     </>
   );
 };
