@@ -82,6 +82,7 @@ export const Navbar: React.FC<NavbarProps> = ({ audio }) => {
           role="dialog"
           aria-modal="true"
           aria-label="Mobile navigation"
+          data-lenis-prevent
           onClick={() => setMenuOpen(false)}
         >
           <ul

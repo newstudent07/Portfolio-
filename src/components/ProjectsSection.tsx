@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useOutsideClick } from '../hooks/useOutsideClick';
 
 interface ProjectItem {
   id: string;
+  code: string;
   index: string;
   year: string;
   category: string;
@@ -12,96 +14,126 @@ interface ProjectItem {
   highlights: string[];
   stack: string[];
   status: string;
+  url: string;
+  ctaText: string;
 }
 
 const PROJECTS: ProjectItem[] = [
   {
-    id: 'aryanbose-portfolio',
+    id: 'twirl-and-flora',
+    code: '01',
     index: 'PRJ // 01',
     year: '2026',
-    category: 'Interactive Motion',
-    title: 'AryanBose Sequence',
-    tagline: 'Scroll-scrubbed 180-frame cinema portfolio',
+    category: 'Editorial Web Design',
+    title: 'Twirl & Flora',
+    tagline: 'Curated Botanical Elegance & Everlasting Blooms',
     summary:
-      'A high-frame-rate portrait experience pairing HiDPI HTML5 Canvas scrubbing, adaptive mobile/ultrawide reframing, and synchronized ambient audio.',
-    role: 'Design & Creative Engineering',
+      'A bespoke floral showcase and botanical brand experience featuring refined visual hierarchy, curated arrangements, and responsive Vercel hosting.',
+    role: 'Frontend Design & Development',
     highlights: [
-      '8-worker priority frame decoder with nearest-loaded fallback to prevent blank flashes during rapid scroll.',
-      'Direct DOM ref updates inside requestAnimationFrame for zero React re-renders during 60/120fps scrubbing.',
-      'Sub-1s crimson slit aperture preloader and continuous scroll-filling achievement timeline.',
+      'Crafted an editorial botanical presentation focused on warm typography and clean product storytelling.',
+      'Built responsive layouts tailored for seamless mobile and desktop browsing.',
+      'Deployed live on Vercel edge infrastructure for fast static delivery.',
     ],
-    stack: ['React 19', 'TypeScript', 'Canvas 2D', 'Lenis'],
-    status: 'LIVE // PHASE 02',
+    stack: ['HTML', 'CSS', 'JavaScript', 'Vercel'],
+    status: 'LIVE SITE',
+    url: 'https://twirlandflora.vercel.app/',
+    ctaText: 'Live Site',
   },
   {
-    id: 'rizz-club-builds',
+    id: 'geoshield-ner',
+    code: '02',
     index: 'PRJ // 02',
-    year: '2025 — PRESENT',
-    category: 'Hackathon Systems',
-    title: 'RIZZ CLUB Builds',
-    tagline: 'Rapid full-stack hackathon prototypes',
+    year: '2026',
+    category: 'Disaster AI // SIH 2026',
+    title: 'GeoShield-NER',
+    tagline: 'AI-Enabled Landslide Risk Monitoring & Early Warning System',
     summary:
-      'End-to-end hackathon products engineered under tight 24–48 hour sprints as Team Lead, bridging applied AI APIs with responsive frontend polish.',
-    role: 'Team Lead & Full-Stack Builder',
+      'Proactive landslide risk platform for India’s North Eastern Region (Aizawl & NH-29 corridor), combining rainfall saturation mechanics and spatial gradient boosting for 6–24h early warnings.',
+    role: 'AI & Systems Engineering',
     highlights: [
-      'Led product scoping, system architecture, and task delegation across design and engineering tracks.',
-      'Built real-time web interfaces backed by Node.js/Python endpoints and structured cloud persistence.',
-      'Delivered live technical walkthroughs and pitch demos for judging panels.',
+      'Models ~150 high-density pilot cells across Aizawl, Mizoram and the NH-29 arterial mountain corridor.',
+      'Integrates live Open-Meteo rainfall feeds with a monsoon scenario engine (0–200 mm simulation).',
+      'Designed around Cartosat DEM terrain baselines and offline-resilient hazard validation.',
     ],
-    stack: ['Node.js', 'Python', 'Gemini AI', 'PostgreSQL'],
-    status: 'ACTIVE SQUAD',
+    stack: ['Python', 'ML', 'Open-Meteo', 'GitHub'],
+    status: 'OPEN SOURCE',
+    url: 'https://github.com/newstudent07/GeoShield-NER',
+    ctaText: 'GitHub',
   },
   {
-    id: 'gsa-developer-hub',
+    id: 'jeevan-bhoj',
+    code: '03',
     index: 'PRJ // 03',
     year: '2026',
-    category: 'Campus Community',
-    title: 'GSA Workshop Kit',
-    tagline: 'Hands-on developer labs & AI starter templates',
+    category: 'Social Impact // AI Platform',
+    title: 'Jeevan Bhoj',
+    tagline: 'Share the Meal. Spread the Smile.',
     summary:
-      'Curated technical session blueprints and starter repositories built to help campus developers ship modern web and AI workflows faster.',
-    role: 'Google Student Ambassador',
+      'AI-powered food redistribution platform built to reduce food waste and fight hunger by connecting donors, shelters, volunteers, and admins in one unified workflow.',
+    role: 'Full-Stack & Product Engineering',
     highlights: [
-      'Structured progressive labs covering TypeScript UI architecture and multimodal Gemini integrations.',
-      'Guided student teams from local prototype setup through clean Git/GitHub collaboration.',
+      'Multi-role routes (/donor, /shelter, /volunteer, /admin) supporting coordinated meal handoffs.',
+      'Responsive TypeScript and Next.js interface with dark/light theme support.',
+      'Deployed live on Vercel for real-time community access.',
     ],
-    stack: ['TypeScript', 'Gemini', 'Vite', 'GitHub'],
-    status: 'CAMPUS 2026',
+    stack: ['TypeScript', 'Next.js', 'Tailwind', 'Vercel'],
+    status: 'LIVE SITE',
+    url: 'https://jeevan-bhoj.vercel.app/',
+    ctaText: 'Live Site',
   },
   {
-    id: 'media-vision-pipeline',
+    id: 'text-summarizer',
+    code: '04',
     index: 'PRJ // 04',
-    year: '2026',
-    category: 'Media Tooling',
-    title: 'Frame & Audio Kit',
-    tagline: 'Automated vision cutout & lossless audio utilities',
+    year: '2025',
+    category: 'NLP Utility // Basic Project',
+    title: 'Text Summarizer',
+    tagline: 'Long-form text condensation in Python',
     summary:
-      'Python-powered media scripts for screen-to-alpha neon logo matting, portrait segmentation, and frame-accurate MP3 trimming for web delivery.',
-    role: 'Tooling & Automation',
+      'A foundational Python project built to condense lengthy text forms into shorter, readable summaries.',
+    role: 'Python Developer',
     highlights: [
-      'Screen-to-alpha un-premultiplication preserving neon edge glow over dark surfaces without black halos.',
-      'MPEG frame-level MP3 slicing for instant-loading background tracks without re-encoding loss.',
+      'Processes multi-paragraph text input to extract concise key takeaways.',
+      'Lightweight, straightforward Python implementation created as a core NLP learning build.',
     ],
-    stack: ['Python', 'OpenCV', 'Pillow', 'NumPy'],
-    status: 'INTERNAL TOOLING',
+    stack: ['Python', 'NLP', 'GitHub'],
+    status: 'BASIC PROJECT',
+    url: 'https://github.com/newstudent07/summarizer',
+    ctaText: 'GitHub',
   },
 ];
 
 export const ProjectsSection: React.FC = () => {
-  const [selectedProject, setSelectedProject] = useState<ProjectItem | null>(null);
+  const [active, setActive] = useState<ProjectItem | null>(null);
+  const modalRef = useRef<HTMLDivElement | null>(null);
+  const headingId = useId();
+
+  const closeModal = useCallback(() => {
+    setActive(null);
+  }, []);
+
+  useOutsideClick(modalRef, closeModal);
 
   useEffect(() => {
-    if (!selectedProject) return;
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setSelectedProject(null);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setActive(null);
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [selectedProject]);
+    if (active) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = '';
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [active]);
 
   return (
     <section
@@ -119,99 +151,157 @@ export const ProjectsSection: React.FC = () => {
           </div>
 
           <p className="projects-header__subtitle">
-            Selected interactive builds, hackathon sprints, and media tooling
-            engineered with an emphasis on motion, clarity, and speed.
+            Selected web apps, AI risk-monitoring systems, and foundational
+            Python builds. Select any project row to expand engineering notes.
           </p>
         </div>
 
         <div className="projects-slit" aria-hidden="true" />
 
-        <div className="projects-grid">
+        <ul className="expandable-list" aria-label="Selected projects">
           {PROJECTS.map((project) => (
-            <article key={project.id} className="project-card">
-              <div className="project-card__meta">
-                <span className="project-card__index">{project.index}</span>
-                <span className="project-card__year">{project.year}</span>
+            <li key={project.id}>
+              <div
+                role="button"
+                tabIndex={0}
+                className="expandable-row"
+                onClick={() => setActive(project)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    setActive(project);
+                  }
+                }}
+              >
+                <div className="expandable-row__left">
+                  <div className="expandable-row__thumb" aria-hidden="true">
+                    <span className="expandable-row__code">{project.code}</span>
+                    <span className="expandable-row__slit" />
+                  </div>
+
+                  <div className="expandable-row__info">
+                    <div className="expandable-row__meta">
+                      <span>{project.category}</span>
+                      <span>{project.year}</span>
+                    </div>
+                    <h3 className="expandable-row__title">{project.title}</h3>
+                    <p className="expandable-row__tagline">{project.tagline}</p>
+                  </div>
+                </div>
+
+                <div className="expandable-row__right">
+                  <div className="expandable-row__chips">
+                    {project.stack.slice(0, 3).map((tech) => (
+                      <span key={tech} className="project-card__chip">
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+
+                  <a
+                    href={project.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="expandable-row__cta"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <span>{project.ctaText}</span>
+                    <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      {active && (
+        <div
+          className="expandable-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby={headingId}
+        >
+          <div ref={modalRef} className="expandable-modal" data-lenis-prevent>
+            <button
+              type="button"
+              className="expandable-modal__close"
+              onClick={closeModal}
+              aria-label="Close expanded project details"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="16"
+                height="16"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+
+            <div className="expandable-modal__hero">
+              <div className="expandable-modal__hero-top">
+                <span className="expandable-modal__index">
+                  {active.index} // {active.status}
+                </span>
+                <span className="expandable-modal__year">{active.year}</span>
+              </div>
+              <div className="expandable-modal__hero-title">
+                {active.title}
+              </div>
+              <div className="expandable-modal__hero-slit" aria-hidden="true" />
+            </div>
+
+            <div className="expandable-modal__content">
+              <div className="expandable-modal__head">
+                <div>
+                  <h3 id={headingId} className="expandable-modal__title">
+                    {active.title}
+                  </h3>
+                  <p className="expandable-modal__role">
+                    {active.role} — {active.category}
+                  </p>
+                </div>
+
+                <a
+                  href={active.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="expandable-modal__cta"
+                >
+                  <span>{active.ctaText}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
               </div>
 
-              <div className="project-card__category">{project.category}</div>
-              <h3 className="project-card__title">{project.title}</h3>
-              <div className="project-card__tagline">{project.tagline}</div>
-              <p className="project-card__summary">{project.summary}</p>
+              <div className="expandable-modal__body" data-lenis-prevent>
+                <p className="expandable-modal__summary">{active.summary}</p>
 
-              <div className="project-card__footer">
-                <div className="project-card__stack">
-                  {project.stack.map((tech) => (
+                <div className="expandable-modal__subhead">
+                  ENGINEERING NOTES
+                </div>
+                <ul className="expandable-modal__list">
+                  {active.highlights.map((item) => (
+                    <li key={item} className="expandable-modal__point">
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+
+                <div className="expandable-modal__stack">
+                  {active.stack.map((tech) => (
                     <span key={tech} className="project-card__chip">
                       {tech}
                     </span>
                   ))}
                 </div>
-
-                <button
-                  type="button"
-                  className="project-card__action"
-                  onClick={() => setSelectedProject(project)}
-                >
-                  <span>Inspect</span>
-                  <span aria-hidden="true">↗</span>
-                </button>
               </div>
-            </article>
-          ))}
-        </div>
-      </div>
-
-      {selectedProject && (
-        <div
-          className="project-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="project-modal-title"
-          onClick={() => setSelectedProject(null)}
-        >
-          <div
-            className="project-modal"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="project-modal__top">
-              <span className="project-modal__index">
-                {selectedProject.index} // {selectedProject.status}
-              </span>
-              <button
-                type="button"
-                className="project-modal__close"
-                onClick={() => setSelectedProject(null)}
-                aria-label="Close project details"
-              >
-                ESC / CLOSE
-              </button>
-            </div>
-
-            <h3 id="project-modal-title" className="project-modal__title">
-              {selectedProject.title}
-            </h3>
-            <div className="project-modal__role">
-              {selectedProject.role} — {selectedProject.year}
-            </div>
-
-            <p className="project-modal__summary">{selectedProject.summary}</p>
-
-            <div className="project-modal__subhead">ENGINEERING NOTES</div>
-            <ul className="project-modal__list">
-              {selectedProject.highlights.map((item) => (
-                <li key={item} className="project-modal__point">
-                  {item}
-                </li>
-              ))}
-            </ul>
-
-            <div className="project-modal__stack">
-              {selectedProject.stack.map((tech) => (
-                <span key={tech} className="project-card__chip">
-                  {tech}
-                </span>
-              ))}
             </div>
           </div>
         </div>
@@ -219,4 +309,3 @@ export const ProjectsSection: React.FC = () => {
     </section>
   );
 };
-
